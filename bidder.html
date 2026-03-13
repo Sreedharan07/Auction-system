@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Live Auctions — AuctionX{% endblock %}
+
+{% block body %}
+<div class="container">
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+    <h2 class="page-title" style="margin:0;">🏷️ Live Auctions</h2>
+    <span style="color:var(--green);font-size:13px;">● Auto-refresh every 5s</span>
+  </div>
+
+  <div class="card" style="padding:0;overflow:hidden;" id="auctions-wrap">
+    {% if items %}
+    <table id="auctions-table">
+      <thead>
+        <tr>
+          <th>ID</th><th>Seller</th><th>Title</th>
+          <th>Description</th><th>Start ₹</th><th>Current ₹</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td style="color:var(--dim);">{{ item.id }}</td>
+          <td style="color:var(--dim);">{{ item.seller }}</td>
+          <td style="font-weight:600;">{{ item.title }}</td>
+          <td style="color:var(--dim);font-size:13px;">{{ item.description or '—' }}</td>
+          <td>₹{{ "%.2f"|format(item.start_price|float) }}</td>
+          <td class="price" id="price-{{ item.id }}">₹{{ "%.2f"|format(item.current_price|float) }}</td>
+          <td>
+            <a href="/item/{{ item.id }}" class="btn btn-primary btn-sm">🔨 Bid Now</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div id="empty-msg" style="padding:60px;text-align:center;color:var(--dim);">
+      No active auctions right now. Check back soon!
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+
+<script>
+// Auto-refresh prices every 5 seconds
+async function refreshPrices() {
+  try {
+    const res = await fetch('/api/items');
+    const items = await res.json();
+    items.forEach(item => {
+      const cell = document.getElementById('price-' + item.id);
+      if (cell) cell.textContent = '₹' + item.current_price.toFixed(2);
+    });
+  } catch(e) {}
+}
+setInterval(refreshPrices, 5000);
+</script>
+{% endblock %}

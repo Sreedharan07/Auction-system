@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Seller Dashboard — AuctionX{% endblock %}
+
+{% block body %}
+<div class="container">
+  <div class="grid-2">
+
+    <!-- LEFT: List new item -->
+    <div class="card" style="height:fit-content;">
+      <h2 style="font-size:17px;font-weight:700;margin-bottom:16px;">➕ List New Item</h2>
+      <hr style="border-color:var(--border);margin-bottom:16px;"/>
+      <form method="POST" action="/seller/list">
+        <div class="form-group">
+          <label>Item Title</label>
+          <input name="title" placeholder="e.g. Vintage Watch" required/>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea name="description" rows="3" placeholder="Short description…"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Starting Price (₹)</label>
+          <input name="start_price" type="number" min="1" step="0.01" value="100" required/>
+        </div>
+        <button type="submit" class="btn btn-green" style="width:100%;">🚀 List Item</button>
+      </form>
+    </div>
+
+    <!-- RIGHT: My items table -->
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <h2 class="page-title" style="margin:0;">My Auction Items</h2>
+        <a href="/dashboard" class="btn btn-secondary btn-sm">↻ Refresh</a>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden;">
+        {% if items %}
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Title</th><th>Start ₹</th>
+              <th>Current ₹</th><th>Status</th><th>Winner</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+            <tr>
+              <td style="color:var(--dim);">{{ item.id }}</td>
+              <td style="font-weight:600;">{{ item.title }}</td>
+              <td>₹{{ "%.2f"|format(item.start_price|float) }}</td>
+              <td class="price">₹{{ "%.2f"|format(item.current_price|float) }}</td>
+              <td>
+                <span class="status status-{{ item.status }}">
+                  {{ item.status|upper }}
+                </span>
+              </td>
+              <td style="color:var(--dim);">{{ item.winner or '—' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div style="padding:40px;text-align:center;color:var(--dim);">
+          No items listed yet. Add your first item! 👆
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
